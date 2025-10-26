@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.module.service.mapper.SysConfMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.module.service.entity.SysConf">
+        <id column="id" property="id" />
+        <result column="name" property="name" />
+        <result column="content" property="content" />
+        <result column="create_time" property="createTime" />
+        <result column="config_type" property="configType" />
+        <result column="cn_name" property="cnName" />
+        <result column="describe" property="describe" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, content, create_time, config_type, cn_name, `describe`
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM sys_conf
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByName" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM sys_conf
+        WHERE name = #{name}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM sys_conf
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM sys_conf
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="cnName != null and cnName != ''">
+                AND cn_name LIKE CONCAT('%', #{cnName}, '%')
+            </if>
+            <if test="configType != null and configType != ''">
+                AND config_type = #{configType}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.example.module.service.entity.SysConf" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_conf (
+            name, content, create_time, config_type, cn_name, `describe`
+        ) VALUES (
+            #{name}, #{content}, #{createTime}, #{configType}, #{cnName}, #{describe}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.example.module.service.entity.SysConf">
+        UPDATE sys_conf
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="configType != null">config_type = #{configType},</if>
+            <if test="cnName != null">cn_name = #{cnName},</if>
+            <if test="describe != null">`describe` = #{describe},</if>
+            create_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM sys_conf WHERE id = #{id}
+    </delete>
+
+</mapper> 

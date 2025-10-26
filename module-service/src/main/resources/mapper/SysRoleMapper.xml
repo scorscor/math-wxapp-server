@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.module.service.mapper.SysRoleMapper">
+    <resultMap id="BaseResultMap" type="com.example.module.service.entity.SysRole">
+        <id column="id" property="id"/>
+        <result column="role_name" property="roleName"/>
+        <result column="role_code" property="roleCode"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, role_name, role_code, description, status, create_time, update_time
+    </sql>
+
+    <select id="selectByAdminId" resultMap="BaseResultMap" parameterType="long">
+        select 
+        r.id, r.role_name, r.role_code, r.description, r.status, r.create_time, r.update_time
+        from sys_role r
+        inner join sys_admin_role ar on r.id = ar.role_id
+        where ar.admin_id = #{adminId}
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="long">
+        select 
+        <include refid="Base_Column_List"/>
+        from sys_role
+        where id = #{id}
+    </select>
+
+    <select id="selectByRoleCode" resultMap="BaseResultMap" parameterType="string">
+        select 
+        <include refid="Base_Column_List"/>
+        from sys_role
+        where role_code = #{roleCode}
+    </select>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        select 
+        <include refid="Base_Column_List"/>
+        from sys_role
+        order by id
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        select 
+        <include refid="Base_Column_List"/>
+        from sys_role
+        <where>
+            <if test="request != null">
+                <if test="request.roleName != null and request.roleName != ''">
+                    and role_name like concat('%', #{request.roleName}, '%')
+                </if>
+                <if test="request.roleCode != null and request.roleCode != ''">
+                    and role_code like concat('%', #{request.roleCode}, '%')
+                </if>
+                <if test="request.status != null">
+                    and status = #{request.status}
+                </if>
+            </if>
+        </where>
+        order by id
+    </select>
+
+    <insert id="insert" parameterType="com.example.module.service.entity.SysRole" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_role
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="roleName != null">role_name,</if>
+            <if test="roleCode != null">role_code,</if>
+            <if test="description != null">description,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="roleName != null">#{roleName},</if>
+            <if test="roleCode != null">#{roleCode},</if>
+            <if test="description != null">#{description},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="update" parameterType="com.example.module.service.entity.SysRole">
+        update sys_role
+        <set>
+            <if test="roleName != null">role_name = #{roleName},</if>
+            <if test="roleCode != null">role_code = #{roleCode},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="long">
+        delete from sys_role where id = #{id}
+    </delete>
+
+    <delete id="deleteById" parameterType="long">
+        delete from sys_role where id = #{id}
+    </delete>
+</mapper> 

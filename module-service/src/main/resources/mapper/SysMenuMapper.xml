@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.module.service.mapper.SysMenuMapper">
+    <resultMap id="BaseResultMap" type="com.example.module.service.entity.SysMenu">
+        <id column="id" property="id"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="name" property="name"/>
+        <result column="title" property="title"/>
+        <result column="url" property="url"/>
+        <result column="path" property="path"/>
+        <result column="perms" property="perms"/>
+        <result column="type" property="type"/>
+        <result column="icon" property="icon"/>
+        <result column="order_num" property="orderNum"/>
+        <result column="status" property="status"/>
+        <result column="no_cache" property="noCache"/>
+        <result column="affix" property="affix"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, parent_id, name, title, url, path, perms, type, icon, order_num, status, no_cache, affix, create_time, update_time
+    </sql>
+
+    <select id="selectByRoleId" resultMap="BaseResultMap" parameterType="long">
+        select 
+        m.id, m.parent_id, m.name, m.title, m.url, m.path, m.perms, m.type, m.icon, m.order_num, m.status, m.no_cache, m.affix, m.create_time, m.update_time
+        from sys_menu m
+        inner join sys_role_menu rm on m.id = rm.menu_id
+        where rm.role_id = #{roleId}
+        order by m.order_num
+    </select>
+
+    <select id="selectByAdminId" resultMap="BaseResultMap" parameterType="long">
+        select distinct
+        m.id, m.parent_id, m.name, m.title, m.url, m.path, m.perms, m.type, m.icon, m.order_num, m.status, m.no_cache, m.affix, m.create_time, m.update_time
+        from sys_menu m
+        inner join sys_role_menu rm on m.id = rm.menu_id
+        inner join sys_admin_role ar on rm.role_id = ar.role_id
+        where ar.admin_id = #{adminId}
+        order by m.order_num
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="long">
+        select 
+        <include refid="Base_Column_List"/>
+        from sys_menu
+        where id = #{id}
+    </select>
+
+    <select id="selectByIds" resultMap="BaseResultMap">
+        select 
+        <include refid="Base_Column_List"/>
+        from sys_menu
+        where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by order_num
+    </select>
+
+    <select id="selectByParentId" resultMap="BaseResultMap" parameterType="long">
+        select 
+        <include refid="Base_Column_List"/>
+        from sys_menu
+        where parent_id = #{parentId}
+        order by order_num
+    </select>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        select 
+        <include refid="Base_Column_List"/>
+        from sys_menu
+        order by order_num
+    </select>
+
+    <insert id="insert" parameterType="com.example.module.service.entity.SysMenu" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_menu
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="parentId != null">parent_id,</if>
+            <if test="name != null">name,</if>
+            <if test="title != null">title,</if>
+            <if test="url != null">url,</if>
+            <if test="path != null">path,</if>
+            <if test="perms != null">perms,</if>
+            <if test="type != null">type,</if>
+            <if test="icon != null">icon,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="status != null">status,</if>
+            <if test="noCache != null">no_cache,</if>
+            <if test="affix != null">affix,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="parentId != null">#{parentId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="title != null">#{title},</if>
+            <if test="url != null">#{url},</if>
+            <if test="path != null">#{path},</if>
+            <if test="perms != null">#{perms},</if>
+            <if test="type != null">#{type},</if>
+            <if test="icon != null">#{icon},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="status != null">#{status},</if>
+            <if test="noCache != null">#{noCache},</if>
+            <if test="affix != null">#{affix},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="update" parameterType="com.example.module.service.entity.SysMenu">
+        update sys_menu
+        <set>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="url != null">url = #{url},</if>
+            <if test="path != null">path = #{path},</if>
+            <if test="perms != null">perms = #{perms},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="noCache != null">no_cache = #{noCache},</if>
+            <if test="affix != null">affix = #{affix},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        delete from sys_menu where id = #{id}
+    </delete>
+</mapper> 

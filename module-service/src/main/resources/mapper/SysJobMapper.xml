@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.module.service.mapper.SysJobMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.module.service.entity.SysJob">
+        <id column="id" property="id" />
+        <result column="job_name" property="jobName" />
+        <result column="job_name_cn" property="jobNameCn" />
+        <result column="job_desc" property="jobDesc" />
+        <result column="cron_expression" property="cronExpression" />
+        <result column="job_timeout_sec" property="jobTimeoutSec" />
+        <result column="remain_time_sec" property="remainTimeSec" />
+        <result column="locked" property="locked" />
+        <result column="status" property="status" />
+        <result column="last_execute_time" property="lastExecuteTime" />
+        <result column="next_execute_time" property="nextExecuteTime" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="create_by" property="createBy" />
+        <result column="update_by" property="updateBy" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, job_name, job_name_cn, job_desc, cron_expression, job_timeout_sec, 
+        remain_time_sec, locked, status, last_execute_time, next_execute_time, 
+        create_time, update_time, create_by, update_by
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM sys_job
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByJobName" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM sys_job
+        WHERE job_name = #{jobName}
+    </select>
+
+    <select id="selectEnabledJobs" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM sys_job
+        WHERE status = 1
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM sys_job
+        <where>
+            <if test="jobName != null and jobName != ''">
+                AND job_name LIKE CONCAT('%', #{jobName}, '%')
+            </if>
+            <if test="jobNameCn != null and jobNameCn != ''">
+                AND job_name_cn LIKE CONCAT('%', #{jobNameCn}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.example.module.service.entity.SysJob" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_job (
+            job_name, job_name_cn, job_desc, cron_expression, job_timeout_sec, 
+            remain_time_sec, locked, status, last_execute_time, next_execute_time, 
+            create_time, update_time, create_by, update_by
+        ) VALUES (
+            #{jobName}, #{jobNameCn}, #{jobDesc}, #{cronExpression}, #{jobTimeoutSec},
+            #{remainTimeSec}, #{locked}, #{status}, #{lastExecuteTime}, #{nextExecuteTime},
+            #{createTime}, #{updateTime}, #{createBy}, #{updateBy}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.example.module.service.entity.SysJob">
+        UPDATE sys_job
+        <set>
+            <if test="jobName != null">job_name = #{jobName},</if>
+            <if test="jobNameCn != null">job_name_cn = #{jobNameCn},</if>
+            <if test="jobDesc != null">job_desc = #{jobDesc},</if>
+            <if test="cronExpression != null">cron_expression = #{cronExpression},</if>
+            <if test="jobTimeoutSec != null">job_timeout_sec = #{jobTimeoutSec},</if>
+            <if test="remainTimeSec != null">remain_time_sec = #{remainTimeSec},</if>
+            <if test="locked != null">locked = #{locked},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="lastExecuteTime != null">last_execute_time = #{lastExecuteTime},</if>
+            <if test="nextExecuteTime != null">next_execute_time = #{nextExecuteTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM sys_job WHERE id = #{id}
+    </delete>
+
+    <update id="updateStatus">
+        UPDATE sys_job 
+        SET status = #{status}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateLocked">
+        UPDATE sys_job 
+        SET locked = #{locked}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateExecuteTime">
+        UPDATE sys_job 
+        SET last_execute_time = #{lastExecuteTime}, 
+            next_execute_time = #{nextExecuteTime},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper> 

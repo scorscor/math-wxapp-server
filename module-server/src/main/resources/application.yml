@@ -1,0 +1,95 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: wxapp-server
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://123.207.16.160:3307/wxshop?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 1qaz#EDC
+    druid:
+      # 连接池配置
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1 FROM DUAL
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+      filters: stat,wall
+      connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=500
+      
+  # Redis配置
+  redis:
+    host: 123.207.16.160
+    port: 16379
+    password: 1qaz#EDC
+    database: 0
+    timeout: 20000  # 增加到20秒
+    lettuce:
+      pool:
+        max-active: 16  # 增加最大连接数
+        max-idle: 8
+        min-idle: 4
+        max-wait: 10000ms  # 连接池最大等待时间
+  
+  # 配置文件上传大小限制
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 100MB
+
+# MyBatis配置
+mybatis:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.example.module.service.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    # log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 注释掉以关闭JDBC SQL日志输出
+
+# PageHelper分页插件配置
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+  params: count=countSql
+
+# 日志配置
+# logging:
+#   level:
+#     root: info
+#     com.example: debug
+#     org.springframework.web: debug
+
+# 自定义配置
+wxapp:
+  # 微信小程序配置
+  miniapp:
+    appid: wx156bde7e0f81cf5f
+    secret: 62d0b88f2092bb48616994fdc8262568
+    token: your_token
+    aesKey: your_aeskey
+    msgDataFormat: JSON
+  
+  # 安全配置
+  security:
+    jwt:
+      secret: your_jwt_secret
+      expiration: 86400000 # 1天 
+
+# 七牛云配置
+qiniu:
+  accessKey: VuTdeIVi2e5kKGhXZ-s-uq5AeYgBcD8xDusSIy7Y
+  secretKey: 0df_mZidFaS5KS9NXkXB61vwcCJXUjXj7a0QuzRb
+  bucket: runjiada
+  domain: http://qiniu.scor.vip 
